@@ -1,0 +1,6 @@
+datasets:
+  flickr_CaptionToPhrase:
+    data_type: images
+    build_info:
+      image_path: dataset/filtered_flikcr/images
+      ann_path: dataset/filtered_flickr/captiontobbox.json

@@ -1,0 +1,74 @@
+
+# 补上缺失的 run 节点
+run:
+  task: image_text_pretrain        # 或 retrieval、vqa，看你评测脚本要求
+  beam_search: True
+  num_beams: 3         # 5 也行，耗时会涨
+  temperature: 1.0      # beam 下 temperature 通常 1.0
+  top_p: 1.0            # beam 下设 1=关闭采样
+  repetition_penalty: 1.2
+  length_penalty: 0  # COCO 官方常用 0.6
+
+model:
+  arch: minigpt4
+
+  # vit encoder
+  image_size: 224
+  drop_path_rate: 0
+  use_grad_checkpoint: False
+  vit_precision: "fp16"
+  freeze_vit: True
+  has_qformer: True
+  freeze_qformer: True
+  model_type: pretrain_vicuna0
+  end_sym: "</s>"
+  max_txt_len: 250
+  # Q-Former
+  num_query_token: 32
+
+  # generation configs
+  prompt: ""
+  #pretrained: "checkpoints/MiniGPT-4-model/prerained_minigpt4_7b.pth"   # 视觉+投影
+  llama_model: "checkpoints/MiniGPT-4-Llama-model"
+
+preprocess:
+    vis_processor:
+        train:
+          name: "blip2_image_train"
+          image_size: 224
+        eval:
+          name: "blip2_image_eval"
+          image_size: 224
+    text_processor:
+        train:
+          name: "blip_caption"
+        eval:
+          name: "blip_caption"
+datasets:
+  coco_caption: # name of the dataset builder
+    # dataset_card: dataset_card/coco_caption.md
+    # data_dir: ${env.data_dir}/datasets
+    vis_processor:
+        train:
+          name: "blip2_image_train"
+          image_size: 224
+        eval:
+          name: "blip2_image_eval"
+          image_size: 224
+    text_processor:
+        train:
+          name: "blip_caption"
+        eval:
+          name: "blip_caption"
+          
+    data_type: images # [images|videos|features]
+
+    build_info:
+      # Be careful not to append minus sign (-) before split to avoid itemizing
+      annotations:
+        train:
+          url: https://storage.googleapis.com/sfr-vision-language-research/datasets/coco_karpathy_train.json
+          md5: aa31ac474cf6250ebb81d18348a07ed8
+          storage: dataset/coco_caption/coco_karpathy_train.json
+      images:
+        storage: dataset/coco/images
